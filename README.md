@@ -2,39 +2,48 @@
 
 API Express và TypeScript, dùng Prisma với PostgreSQL. [Mã nguồn giao diện](https://github.com/PhuongNamkk5/it-helpdesk-frontend).
 
-## Chạy trong VS Code
+## Sprint 2 · Xác thực và tài khoản
 
-Cài Git, Node.js 22.12 trở lên và npm. Mở hai terminal riêng, chạy backend trước rồi đến frontend. Mỗi repo có package.json và package-lock.json riêng.
+Cài Node.js 22.12+ và PostgreSQL. Tạo database trống it_helpdesk. Sao chép .env.example thành .env ở thư mục gốc. Điền URL thật và mật khẩu quản trị ban đầu (ít nhất 10 ký tự, tối đa 72 byte). Dùng khóa JWT riêng tạo bằng `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Không commit .env.
 
 ```powershell
-git clone https://github.com/PhuongNamkk5/it-helpdesk-backend.git
-cd it-helpdesk-backend
 npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Nếu đã mở thư mục repo, chỉ cần chạy hai lệnh npm. Trên Windows có thể dùng npm.cmd nếu PowerShell chặn npm.ps1. Nhấn Ctrl+C để dừng.
+Seed tạo phòng Công nghệ thông tin và tài khoản ADMIN nếu chưa có. Chạy lại không đặt lại mật khẩu. Sau khi đổi mật khẩu lần đầu, xóa ADMIN_PASSWORD trong .env. Không cần seed mỗi lần chạy.
 
-Mở [GET /api/v1/health](http://127.0.0.1:3000/api/v1/health). API trả HTTP 200 và `{"service":"it-helpdesk","status":"ok"}` ngay cả khi chưa cấu hình PostgreSQL. Endpoint này chỉ kiểm tra máy chủ API.
+### API
 
-## Kiểm thử và build
+Dùng cùng origin qua proxy /api của Vite. Mọi yêu cầu ghi gửi JSON với header `X-Helpdesk: 1`. Dùng HTTPS khi NODE_ENV=production. Cookie HttpOnly, SameSite=Strict. JWT có hiệu lực 15 phút. Cookie làm mới hết hạn sau 7 ngày và chỉ lưu bản băm trong PostgreSQL.
 
-- `npm test` kiểm tra phản hồi 200 và lỗi 404.
-- `npm run build` tạo Prisma Client và biên dịch TypeScript vào dist.
-- `npm start` chạy bản build ở cổng 3000. Dừng máy chủ dev trước.
+| Đường dẫn dưới /api/v1 | Quyền và hành vi |
+|---|---|
+| POST /auth/login | Email và mật khẩu, trả cookie |
+| POST /auth/refresh, POST /auth/logout | Cấp lại JWT hoặc thu hồi phiên |
+| GET /me, PATCH /me | Xem hồ sơ, sửa fullName |
+| POST /me/change-password | Xác minh currentPassword, đặt newPassword và thu hồi mọi phiên |
+| GET /users, POST /users | Admin xem danh sách hoặc tạo tài khoản |
+| PATCH /users/:id | Admin sửa fullName, departmentId, role hoặc isActive |
 
-## PostgreSQL (tùy chọn cho Sprint 1)
+Khi khóa, cập nhật tài khoản và thu hồi toàn bộ phiên trong một giao dịch. Mỗi lần truy cập API được bảo vệ đều kiểm tra trạng thái phiên và người dùng. Mở khóa không khôi phục phiên cũ. Admin không thể tự khóa hoặc tự hạ quyền.
 
-Tạo database trống `it_helpdesk` trong DBeaver. Sao chép .env.example thành .env tại thư mục gốc và cập nhật DATABASE_URL theo tài khoản, mật khẩu và cổng của máy. Mã hóa URL ký tự đặc biệt trong mật khẩu. Không commit .env.
+### Kiểm tra
 
-Kiểm tra đúng database đích trước khi tạo bảng departments.
+- `npm test` kiểm tra health và 404. `npm run build` biên dịch backend, `npm start` chạy bản build.
+- `npm run test:accounts` dùng PostgreSQL để thử hai phiên đồng thời, quyền Employee, khóa và mở khóa, đổi vai trò, đổi mật khẩu, đăng xuất. Dùng database phát triển riêng. Test tạo và dọn dữ liệu có định danh ngẫu nhiên.
+- `npm run test:ui` cần Google Chrome và hai server đang chạy tại 127.0.0.1 trên cổng 5173 và 3000 cùng database phát triển. Kiểm thử dùng hai phiên trình duyệt độc lập và ghi ảnh vào [docs/auth](docs/auth).
+
+### Khởi động lại PostgreSQL riêng trên máy Windows phát triển
+
+Nếu đã tạo cụm dữ liệu riêng tại %LOCALAPPDATA%\ITHelpdesk\pg19, sau khi khởi động lại máy hãy bật nó bằng PowerShell trước khi chạy backend.
 
 ```powershell
-npm run db:generate
-npm run db:migrate
-npm run db:check
+$pg = Join-Path $env:LOCALAPPDATA 'ITHelpdesk\pg19'
+& 'C:\Program Files\PostgreSQL\19\bin\pg_ctl.exe' -D $pg -l "$pg\server.log" -o "-p 55494 -h 127.0.0.1" start
 ```
 
-Kết quả khi bảng mới chưa có dữ liệu là `PostgreSQL OK. Số phòng ban: 0`.
-
-Tách từ [bản Sprint 1](https://github.com/PhuongNamkk5/it-helpdesk/commit/4660708).
+[Thiết kế dữ liệu và luồng ticket](docs/ticket-design)

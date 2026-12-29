@@ -12,19 +12,30 @@
     "test": "tsx --test src/app.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:check": "tsx src/check-db.ts"
+    "db:check": "tsx src/check-db.ts",
+    "db:seed": "tsx src/seed.ts",
+    "test:accounts": "tsx --test src/accounts.test.ts",
+    "test:ui": "tsx tests/accounts.ui.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
+    "playwright-core": "^1.66.1",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
