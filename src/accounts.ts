@@ -1,3 +1,4 @@
+import { catalogs } from './catalogs.js'
 import {
   Router,
   type RequestHandler,
@@ -115,11 +116,9 @@ accounts.post(
       !user?.isActive ||
       !(await bcrypt.compare(input.password, user.passwordHash))
     ) {
-      return res
-        .status(401)
-        .json({
-          error: 'Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',
-        })
+      return res.status(401).json({
+        error: 'Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',
+      })
     }
     const token = randomBytes(32).toString('hex')
     secret()
@@ -189,12 +188,10 @@ accounts.post('/me/change-password', guard, async (req, res) => {
     !(await bcrypt.compare(currentPassword, user.passwordHash)) ||
     currentPassword === newPassword
   )
-    return res
-      .status(422)
-      .json({
-        error:
-          'Kiểm tra mật khẩu hiện tại và chọn mật khẩu mới khác mật khẩu cũ.',
-      })
+    return res.status(422).json({
+      error:
+        'Kiểm tra mật khẩu hiện tại và chọn mật khẩu mới khác mật khẩu cũ.',
+    })
   const hash = await bcrypt.hash(newPassword, 12)
   await db.$transaction([
     db.user.update({
@@ -209,6 +206,7 @@ accounts.post('/me/change-password', guard, async (req, res) => {
   clear(res)
   res.sendStatus(204)
 })
+accounts.use('/catalogs', guard, catalogs)
 accounts.use('/users', guard, (_req, res, next) => {
   if (res.locals.user.role !== 'ADMIN')
     return res.status(403).json({ error: 'Chỉ quản trị viên được phép.' })
@@ -232,14 +230,12 @@ accounts.post('/users', async (req, res) => {
     where: { id: data.departmentId, isActive: true },
   })
   const passwordHash = await bcrypt.hash(plain, 12)
-  res
-    .status(201)
-    .json(
-      await db.user.create({
-        data: { ...data, passwordHash },
-        select: publicFields,
-      }),
-    )
+  res.status(201).json(
+    await db.user.create({
+      data: { ...data, passwordHash },
+      select: publicFields,
+    }),
+  )
 })
 accounts.patch('/users/:id', async (req, res) => {
   const id = z.coerce.number().int().positive().parse(req.params.id)
@@ -289,10 +285,8 @@ const handleError: ErrorRequestHandler = (err, _req, res, _next) => {
         .status(409)
         .json({ error: 'Dữ liệu vừa thay đổi. Vui lòng thử lại.' })
   }
-  res
-    .status(500)
-    .json({
-      error: 'Không thể xử lý. Kiểm tra cấu hình máy chủ và PostgreSQL.',
-    })
+  res.status(500).json({
+    error: 'Không thể xử lý. Kiểm tra cấu hình máy chủ và PostgreSQL.',
+  })
 }
 accounts.use(handleError)

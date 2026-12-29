@@ -15,7 +15,8 @@
     "db:check": "tsx src/check-db.ts",
     "db:seed": "tsx src/seed.ts",
     "test:accounts": "tsx --test src/accounts.test.ts",
-    "test:ui": "tsx tests/accounts.ui.ts"
+    "test:ui": "tsx tests/accounts.ui.ts",
+    "test:catalogs": "tsx tests/catalogs.ui.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

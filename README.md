@@ -47,3 +47,15 @@ $pg = Join-Path $env:LOCALAPPDATA 'ITHelpdesk\pg19'
 ```
 
 [Thiết kế dữ liệu và luồng ticket](docs/ticket-design)
+
+## FR-03 · Quản lý danh mục
+
+Dùng PostgreSQL có hỗ trợ ICU để so sánh tên tiếng Việt. Chạy `npm run db:migrate` và `npm run db:generate`, sau đó khởi động lại backend. Migration tạo bốn mức ưu tiên mặc định với SLA lần lượt 48, 24, 8 và 4 giờ.
+
+Đường dẫn `/api/v1/catalogs/{kind}` nhận `departments`, `categories` hoặc `priorities`. GET trả về danh mục đang hoạt động cho người dùng đã đăng nhập. Admin xem được cả mục đã ngừng và số lượt sử dụng.
+
+- POST tạo mục với `name`. Mức ưu tiên cần thêm `code` và `slaHours`.
+- PATCH `/{id}` sửa tên, SLA hoặc `isActive`. Mã ưu tiên được giữ cố định.
+- DELETE `/{id}` trả về HTTP 409 khi còn tài khoản hoặc ticket tham chiếu, kể cả sau khi ngừng sử dụng.
+
+Chạy `npm run test:catalogs` với Chrome, backend và frontend đang chạy trên máy phát triển (frontend tại 127.0.0.1 cổng 5173). Bài kiểm thử tạo rồi dọn dữ liệu tạm và ghi lại [mức ưu tiên](docs/catalogs/priorities.png) và [loại sự cố đã ngừng có một ticket](docs/catalogs/disabled.png).

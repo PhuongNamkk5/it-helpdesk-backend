@@ -31,6 +31,7 @@ model User {
   departmentId Int        @map("department_id")
   department   Department @relation(fields: [departmentId], references: [id])
   sessions     Session[]
+  tickets      Ticket[]
 
   @@map("users")
 }
@@ -45,4 +46,41 @@ model Session {
 
   @@index([userId, revokedAt])
   @@map("refresh_tokens")
+}
+
+model Category {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  isActive Boolean  @default(true) @map("is_active")
+  tickets  Ticket[]
+
+  @@map("categories")
+}
+
+model Priority {
+  id       Int      @id @default(autoincrement())
+  code     String   @unique
+  name     String   @unique
+  slaHours Int      @map("sla_hours")
+  isActive Boolean  @default(true) @map("is_active")
+  tickets  Ticket[]
+
+  @@map("priorities")
+}
+
+model Ticket {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdById Int      @map("created_by_id")
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  categoryId  Int      @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  priorityId  Int      @map("priority_id")
+  priority    Priority @relation(fields: [priorityId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@index([priorityId])
+  @@map("tickets")
 }
