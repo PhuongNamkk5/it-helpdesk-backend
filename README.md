@@ -89,3 +89,18 @@ Chạy `npm run test:search` trên máy phát triển có Chrome và hai server 
 Trong lần đo cục bộ với 30 lượt gọi API tuần tự, 10 dòng mỗi trang, xen kẽ có và không có từ khóa, trung vị đạt 15,5 ms, p95 đạt 25,5 ms và tối đa 37,4 ms. Phép đo gồm nhận và đọc JSON, chưa tính thời gian hiển thị hay tải đồng thời.
 
 [Tra cứu cá nhân](docs/fr05/employee.png) · [Hàng đợi 1.000 ticket](docs/fr05/queue.png)
+
+## FR-06 · Phân công và tự nhận
+
+Chạy `npm run db:migrate` và `npm run db:generate` trước khi khởi động lại backend. Các đường dẫn dưới đây có tiền tố `/api/v1/tickets`.
+
+- GET `/technicians` trả danh sách IT Support đang hoạt động cho Admin.
+- POST `/:id/claim` nhận version. Kỹ thuật viên được xác định theo phiên đăng nhập.
+- POST `/:id/assign` nhận version và assignedToId. Chỉ Admin được giao hoặc giao lại.
+- GET `?scope=assigned` lọc ticket theo người phụ trách đang đăng nhập.
+
+Lần nhận đầu chuyển OPEN sang ASSIGNED. Giao lại giữ nguyên trạng thái. Hệ thống kiểm tra phiên bản, trạng thái và người phụ trách cũ ngay trong lệnh cập nhật. Khi xung đột, API trả HTTP 409. Cập nhật và ghi lịch sử cùng một giao dịch. Phải giao lại ticket chưa kết thúc trước khi khóa hoặc chuyển kỹ thuật viên sang vai trò khác.
+
+Chạy `npm run test:assignments` trên máy phát triển có Chrome, cả hai server đang chạy, một phòng ban và một mức ưu tiên đang hoạt động. Test tạo tài khoản và ticket tạm rồi dọn sau khi chạy. Mỗi lượt trong 10 lượt thử gửi 3 yêu cầu tự nhận đồng thời. Test xác minh một HTTP 200, hai HTTP 409, đúng người phụ trách, phiên bản tăng một lần và đúng một sự kiện CLAIMED.
+
+[Tự nhận](docs/fr06/claim.png) · [Giao lại](docs/fr06/reassign.png) · [Kết quả](docs/fr06/assigned.png)

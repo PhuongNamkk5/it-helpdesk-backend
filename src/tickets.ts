@@ -1,3 +1,4 @@
+import { assignments } from './assignments.js'
 import { searchTickets } from './ticket-search.js'
 import { Router, type ErrorRequestHandler, type RequestHandler } from 'express'
 import { Prisma, type Ticket } from '@prisma/client'
@@ -5,6 +6,7 @@ import { z } from 'zod'
 import { db } from './db.js'
 
 export const tickets = Router()
+tickets.use(assignments)
 const positive = z.number().int().positive().max(2147483647)
 const content = z
   .object({

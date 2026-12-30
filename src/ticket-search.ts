@@ -7,7 +7,7 @@ const id = z.coerce.number().int().positive().max(2147483647)
 const filters = z
   .object({
     q: z.string().trim().max(150).default(''),
-    scope: z.enum(['mine', 'all']).default('mine'),
+    scope: z.enum(['mine', 'all', 'assigned']).default('mine'),
     status: z.nativeEnum(TicketStatus).optional(),
     categoryId: id.optional(),
     priorityId: id.optional(),
@@ -37,6 +37,7 @@ export const searchTickets: RequestHandler = async (req, res) => {
     return res
       .status(403)
       .json({ error: 'Bạn chỉ có thể xem yêu cầu của mình.' })
+  if (f.scope === 'assigned') conditions.push(sql`t.assigned_to_id=${user.id}`)
   if (f.status) conditions.push(sql`t.status=${f.status}::"TicketStatus"`)
   if (f.categoryId) conditions.push(sql`t.category_id=${f.categoryId}`)
   if (f.priorityId) conditions.push(sql`t.priority_id=${f.priorityId}`)
@@ -56,11 +57,12 @@ export const searchTickets: RequestHandler = async (req, res) => {
       const pages = Math.max(1, Math.ceil(count.total / f.size))
       const page = Math.min(f.page, pages)
       const items = await tx.$queryRaw`
- SELECT t.id,${code} AS code,t.title,t.description,t.version,t.status::text AS status,
+ SELECT t.id,t.assigned_to_id AS "assignedToId",tech.full_name AS "assignedName",${code} AS code,t.title,t.description,t.version,t.status::text AS status,
  t.created_at AS "createdAt",t.created_by_id AS "createdById",u.full_name AS "creatorName",
  json_build_object('id',c.id,'name',c.name,'isActive',c.is_active) AS category,
  json_build_object('id',p.id,'name',p.name,'isActive',p.is_active,'code',p.code) AS priority
  FROM tickets t JOIN users u ON u.id=t.created_by_id
+ LEFT JOIN users tech ON tech.id=t.assigned_to_id
  JOIN categories c ON c.id=t.category_id JOIN priorities p ON p.id=t.priority_id
  WHERE ${where} ORDER BY ${orders[f.sort]} LIMIT ${f.size} OFFSET ${(page - 1) * f.size}`
       return { items, total: count.total, page, pages, size: f.size }

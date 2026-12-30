@@ -251,6 +251,22 @@ accounts.patch('/users/:id', async (req, res) => {
       .json({ error: 'Không thể tự khóa hoặc tự hạ quyền quản trị.' })
   const updated = await db.$transaction(
     async (tx) => {
+      if (
+        data.isActive === false ||
+        (data.role && data.role !== 'IT_SUPPORT')
+      ) {
+        await tx.$queryRaw`SELECT id FROM users WHERE id=${id} FOR UPDATE`
+        if (
+          await tx.ticket.findFirst({
+            where: {
+              assignedToId: id,
+              status: { notIn: ['CLOSED', 'CANCELLED'] },
+            },
+            select: { id: true },
+          })
+        )
+          return null
+      }
       if (data.departmentId)
         await tx.department.findUniqueOrThrow({
           where: { id: data.departmentId, isActive: true },
@@ -268,8 +284,15 @@ accounts.patch('/users/:id', async (req, res) => {
       }
       return account
     },
-    { isolationLevel: 'Serializable' },
+    { isolationLevel: 'ReadCommitted' },
   )
+  if (!updated)
+    return res
+      .status(409)
+      .json({
+        error:
+          'Hãy giao lại các ticket đang phụ trách trước khi khóa hoặc đổi vai trò.',
+      })
   res.json(updated)
 })
 const handleError: ErrorRequestHandler = (err, _req, res, _next) => {

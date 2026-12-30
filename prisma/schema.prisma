@@ -31,7 +31,8 @@ model User {
   departmentId Int        @map("department_id")
   department   Department @relation(fields: [departmentId], references: [id])
   sessions     Session[]
-  tickets      Ticket[]
+  tickets      Ticket[]   @relation("Creator")
+  assignments  Ticket[]   @relation("Assignee")
 
   @@map("users")
 }
@@ -80,21 +81,24 @@ enum TicketStatus {
 }
 
 model Ticket {
-  status      TicketStatus  @default(OPEN)
-  version     Int           @default(1)
-  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  events      TicketEvent[]
-  id          Int           @id @default(autoincrement())
-  title       String
-  description String
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  createdById Int           @map("created_by_id")
-  createdBy   User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  categoryId  Int           @map("category_id")
-  category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  priorityId  Int           @map("priority_id")
-  priority    Priority      @relation(fields: [priorityId], references: [id], onDelete: Restrict)
+  assignedToId Int?          @map("assigned_to_id")
+  assignedTo   User?         @relation("Assignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+  status       TicketStatus  @default(OPEN)
+  version      Int           @default(1)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  events       TicketEvent[]
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  createdById  Int           @map("created_by_id")
+  createdBy    User          @relation("Creator", fields: [createdById], references: [id], onDelete: Restrict)
+  categoryId   Int           @map("category_id")
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  priorityId   Int           @map("priority_id")
+  priority     Priority      @relation(fields: [priorityId], references: [id], onDelete: Restrict)
 
+  @@index([assignedToId, status])
   @@index([createdById, createdAt, id])
   @@index([categoryId])
   @@index([priorityId])
@@ -102,12 +106,14 @@ model Ticket {
 }
 
 model TicketEvent {
-  id        Int      @id @default(autoincrement())
-  ticketId  Int      @map("ticket_id")
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  actorId   Int      @map("actor_id")
-  action    String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  previousAssigneeId Int?     @map("previous_assignee_id")
+  assigneeId         Int?     @map("assignee_id")
+  id                 Int      @id @default(autoincrement())
+  ticketId           Int      @map("ticket_id")
+  ticket             Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId            Int      @map("actor_id")
+  action             String
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([ticketId])
   @@map("ticket_events")

@@ -18,7 +18,8 @@
     "test:ui": "tsx tests/accounts.ui.ts",
     "test:catalogs": "tsx tests/catalogs.ui.ts",
     "test:tickets": "tsx tests/tickets.ui.ts",
-    "test:search": "tsx tests/search.ui.ts"
+    "test:search": "tsx tests/search.ui.ts",
+    "test:assignments": "tsx tests/assignments.ui.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
