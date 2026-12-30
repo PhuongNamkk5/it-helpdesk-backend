@@ -74,3 +74,18 @@ Chỉ chủ ticket được sửa hoặc hủy khi OPEN. API trả 404 nếu kh�
 Khởi động cả hai ứng dụng và chạy `npm run test:tickets` trên máy phát triển có Chrome. Bài test dùng tài khoản tạm và kiểm tra cả API lẫn giao diện.
 
 [Biểu mẫu](docs/fr04/create.png) · [Sau khi sửa](docs/fr04/open.png) · [Sau khi hủy](docs/fr04/cancelled.png)
+
+## FR-05 · Tra cứu ticket
+
+GET `/api/v1/tickets` trả về items, total, page, pages và size. Mặc định chỉ lấy ticket của tài khoản hiện tại. Chỉ Admin và IT Support được dùng `scope=all`. Employee gửi scope=all nhận 403. Truy vấn đếm và truy vấn lấy trang dùng chung điều kiện quyền và cùng snapshot PostgreSQL.
+
+- q tìm chuỗi trong mã, tiêu đề hoặc mô tả, không phân biệt chữ hoa và chữ thường.
+- status, categoryId, priorityId có thể kết hợp.
+- sort nhận newest, oldest, updated hoặc priority (SLA ngắn trước).
+- page bắt đầu từ 1, size mặc định 10 và tối đa 50. Ví dụ `GET /api/v1/tickets?status=OPEN&sort=oldest&page=1&size=10`.
+
+Chạy `npm run test:search` trên máy phát triển có Chrome và hai server đang chạy. Cần một phòng ban và tối thiểu hai mức ưu tiên đang hoạt động. Test tạo và dọn 1.000 ticket, một loại sự cố và ba tài khoản tạm.
+
+Trong lần đo cục bộ với 30 lượt gọi API tuần tự, 10 dòng mỗi trang, xen kẽ có và không có từ khóa, trung vị đạt 15,5 ms, p95 đạt 25,5 ms và tối đa 37,4 ms. Phép đo gồm nhận và đọc JSON, chưa tính thời gian hiển thị hay tải đồng thời.
+
+[Tra cứu cá nhân](docs/fr05/employee.png) · [Hàng đợi 1.000 ticket](docs/fr05/queue.png)

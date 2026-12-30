@@ -1,3 +1,4 @@
+import { searchTickets } from './ticket-search.js'
 import { Router, type ErrorRequestHandler, type RequestHandler } from 'express'
 import { Prisma, type Ticket } from '@prisma/client'
 import { z } from 'zod'
@@ -26,6 +27,7 @@ function present(row: Ticket) {
   }).format(row.createdAt)
   return { ...row, code: 'HD-' + year + '-' + String(row.id).padStart(5, '0') }
 }
+tickets.get('/', searchTickets)
 tickets.get('/mine', async (_req, res) => {
   const rows = await db.ticket.findMany({
     where: { createdById: res.locals.user.id },
@@ -96,12 +98,10 @@ const errors: ErrorRequestHandler = (err, _req, res, next) => {
       ['P2003', 'P2004'].includes(err.code) ||
       (err.code === 'P2039' && adapter?.cause?.originalCode === '23514')
     )
-      return res
-        .status(422)
-        .json({
-          error:
-            'Hãy mở lại biểu mẫu và chọn loại sự cố, mức ưu tiên còn hoạt động.',
-        })
+      return res.status(422).json({
+        error:
+          'Hãy mở lại biểu mẫu và chọn loại sự cố, mức ưu tiên còn hoạt động.',
+      })
   }
   next(err)
 }

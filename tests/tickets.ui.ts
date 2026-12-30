@@ -101,7 +101,7 @@ try {
   assert.equal((await cancel(page, 1)).status(), 409)
   page.once('dialog', (d) => d.accept())
   await click('Hủy yêu cầu')
-  await page.getByText('Đã hủy', { exact: true }).waitFor()
+  await page.getByRole('article').getByText('Đã hủy', { exact: true }).waitFor()
   await page.screenshot({ path: 'docs/fr04/cancelled.png', fullPage: true })
   assert.equal(await button(page, 'Sửa').count(), 0)
   assert.equal((await patch(page, { version: 3, title: 'Sai' })).status(), 409)
