@@ -59,3 +59,18 @@ Dùng PostgreSQL có hỗ trợ ICU để so sánh tên tiếng Việt. Chạy `
 - DELETE `/{id}` trả về HTTP 409 khi còn tài khoản hoặc ticket tham chiếu, kể cả sau khi ngừng sử dụng.
 
 Chạy `npm run test:catalogs` với Chrome, backend và frontend đang chạy trên máy phát triển (frontend tại 127.0.0.1 cổng 5173). Bài kiểm thử tạo rồi dọn dữ liệu tạm và ghi lại [mức ưu tiên](docs/catalogs/priorities.png) và [loại sự cố đã ngừng có một ticket](docs/catalogs/disabled.png).
+
+## FR-04 · Tạo, sửa và hủy ticket
+
+Chạy `npm run db:migrate` và `npm run db:generate` trước khi khởi động lại backend. Cần có loại sự cố và mức ưu tiên còn hoạt động.
+
+- GET `/api/v1/tickets/mine` trả về yêu cầu của tài khoản đăng nhập.
+- POST `/api/v1/tickets` nhận title, description, categoryId và priorityId. Máy chủ xác định người gửi và đặt trạng thái OPEN.
+- PATCH `/api/v1/tickets/:id` nhận version hiện tại và các trường nội dung cần sửa.
+- POST `/api/v1/tickets/:id/cancel` nhận version hiện tại và chuyển OPEN sang CANCELLED.
+
+Chỉ chủ ticket được sửa hoặc hủy khi OPEN. API trả 404 nếu không thuộc người gửi, 409 nếu sai trạng thái hoặc phiên bản, 422 nếu tự gán trạng thái. Mỗi lần ghi thành công tạo một sự kiện trong cùng giao dịch.
+
+Khởi động cả hai ứng dụng và chạy `npm run test:tickets` trên máy phát triển có Chrome. Bài test dùng tài khoản tạm và kiểm tra cả API lẫn giao diện.
+
+[Biểu mẫu](docs/fr04/create.png) · [Sau khi sửa](docs/fr04/open.png) · [Sau khi hủy](docs/fr04/cancelled.png)

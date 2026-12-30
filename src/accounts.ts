@@ -1,3 +1,4 @@
+import { tickets } from './tickets.js'
 import { catalogs } from './catalogs.js'
 import {
   Router,
@@ -206,6 +207,7 @@ accounts.post('/me/change-password', guard, async (req, res) => {
   clear(res)
   res.sendStatus(204)
 })
+accounts.use('/tickets', guard, tickets)
 accounts.use('/catalogs', guard, catalogs)
 accounts.use('/users', guard, (_req, res, next) => {
   if (res.locals.user.role !== 'ADMIN')

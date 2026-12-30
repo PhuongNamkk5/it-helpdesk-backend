@@ -16,7 +16,8 @@
     "db:seed": "tsx src/seed.ts",
     "test:accounts": "tsx --test src/accounts.test.ts",
     "test:ui": "tsx tests/accounts.ui.ts",
-    "test:catalogs": "tsx tests/catalogs.ui.ts"
+    "test:catalogs": "tsx tests/catalogs.ui.ts",
+    "test:tickets": "tsx tests/tickets.ui.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

@@ -68,19 +68,47 @@ model Priority {
   @@map("priorities")
 }
 
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  PENDING
+  RESOLVED
+  REOPENED
+  CLOSED
+  CANCELLED
+}
+
 model Ticket {
-  id          Int      @id @default(autoincrement())
+  status      TicketStatus  @default(OPEN)
+  version     Int           @default(1)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  events      TicketEvent[]
+  id          Int           @id @default(autoincrement())
   title       String
   description String
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
-  createdById Int      @map("created_by_id")
-  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  categoryId  Int      @map("category_id")
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  priorityId  Int      @map("priority_id")
-  priority    Priority @relation(fields: [priorityId], references: [id], onDelete: Restrict)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  createdById Int           @map("created_by_id")
+  createdBy   User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  categoryId  Int           @map("category_id")
+  category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  priorityId  Int           @map("priority_id")
+  priority    Priority      @relation(fields: [priorityId], references: [id], onDelete: Restrict)
 
+  @@index([createdById, createdAt, id])
   @@index([categoryId])
   @@index([priorityId])
   @@map("tickets")
+}
+
+model TicketEvent {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int      @map("ticket_id")
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId   Int      @map("actor_id")
+  action    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([ticketId])
+  @@map("ticket_events")
 }
