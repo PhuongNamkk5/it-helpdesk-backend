@@ -104,3 +104,7 @@ Lần nhận đầu chuyển OPEN sang ASSIGNED. Giao lại giữ nguyên trạn
 Chạy `npm run test:assignments` trên máy phát triển có Chrome, cả hai server đang chạy, một phòng ban và một mức ưu tiên đang hoạt động. Test tạo tài khoản và ticket tạm rồi dọn sau khi chạy. Mỗi lượt trong 10 lượt thử gửi 3 yêu cầu tự nhận đồng thời. Test xác minh một HTTP 200, hai HTTP 409, đúng người phụ trách, phiên bản tăng một lần và đúng một sự kiện CLAIMED.
 
 [Tự nhận](docs/fr06/claim.png) · [Giao lại](docs/fr06/reassign.png) · [Kết quả](docs/fr06/assigned.png)
+
+## Sprint 4 · Demo giữa kỳ
+
+Xem [hướng dẫn Render, kiểm thử HTTPS và danh sách góp ý](docs/midterm/README.md).
